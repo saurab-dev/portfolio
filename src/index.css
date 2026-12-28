@@ -43,8 +43,8 @@
   @media (min-width: 1100px) {
     --angle: calc(var(--phase) + var(--orbit-turn, 0deg));
     --depth: sin(var(--angle));
-    left: calc(50% + (50% - var(--card-width) / 2 - 12px) * cos(var(--angle)));
-    top: calc(var(--orbit-y) + var(--orbit-ry) * var(--depth));
+    left: calc(50% + (50% - var(--card-width) / 2 - 12px) * var(--track-x) * cos(var(--angle)));
+    top: calc(var(--orbit-y) + var(--track-y) * var(--depth));
     scale: calc(.97 + .05 * var(--depth));
     z-index: calc(9 + 7 * var(--depth));
   }

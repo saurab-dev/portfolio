@@ -10,10 +10,20 @@ const items = [
 ] as const
 
 type Item = typeof items[number]
+type Category = Item['category']
 const filters = ['Overview', 'Projects', 'Skills', 'Certificates'] as const
 type Filter = typeof filters[number]
-const categories = { Projects: 'Project', Skills: 'Skill', Certificates: 'Certificate' } as const
-const overviewAngles = [210, 150, 90, 270, 330, 30]
+const trackOrder = ['Project', 'Skill', 'Certificate'] as const
+const tracks = {
+  Project: { label: 'Projects', radiusX: 1, radiusY: 203, width: 'var(--card-width)', dash: '7 7', angles: [210, 24] },
+  Skill: { label: 'Skills', radiusX: .84, radiusY: 160, width: '192px', dash: '2 5', angles: [272, 322, 86] },
+  Certificate: { label: 'Certificates', radiusX: .67, radiusY: 111, width: '216px', dash: undefined, angles: [148] },
+} as const
+
+function trackStyle(category: Category): CSSProperties {
+  const track = tracks[category]
+  return { '--track-x': track.radiusX, '--track-y': `${track.radiusY}px`, '--track-card-width': track.width } as CSSProperties
+}
 const designerName = 'Saurab Bhagat'
 // Set this to the portrait asset URL when it is ready.
 const portrait = { src: '', alt: `Portrait of ${designerName}` }
@@ -117,12 +127,15 @@ function ProjectArt({ variant }: { variant: 'forma' | 'sola' }) {
   )
 }
 
-function OrbitLines() {
+function OrbitLines({ categories }: { categories: readonly Category[] }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1000 400" preserveAspectRatio="none" className="pointer-events-none absolute top-[var(--orbit-y)] left-1/2 hidden h-[calc(var(--orbit-ry)*2)] w-[calc(100%_-_var(--card-width)_-_24px)] -translate-1/2 overflow-visible text-[var(--line)] min-[1100px]:block">
-      <ellipse cx="500" cy="200" rx="500" ry="200" fill="none" stroke="currentColor" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
-      <ellipse cx="500" cy="200" rx="442" ry="174" fill="none" stroke="currentColor" strokeOpacity=".45" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden min-[1100px]:block">
+      {categories.map((category) => (
+        <svg key={category} style={trackStyle(category)} viewBox="0 0 1000 400" preserveAspectRatio="none" className="absolute top-[var(--orbit-y)] left-1/2 h-[calc(var(--track-y)*2)] w-[calc((100%_-_var(--card-width)_-_24px)*var(--track-x))] -translate-1/2 overflow-visible text-[var(--line)]">
+          <ellipse cx="500" cy="200" rx="500" ry="200" fill="none" stroke="currentColor" strokeDasharray={tracks[category].dash} vectorEffect="non-scaling-stroke" />
+        </svg>
+      ))}
+    </div>
   )
 }
 
@@ -213,7 +226,7 @@ function PortfolioNav({ filter, dark, onFilter, onToggleTheme }: { filter: Filte
 
 function OrbitCard({ item, angle, index, active, onClick, onHoverChange }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void; onHoverChange: (hovered: boolean) => void }) {
   return (
-    <div data-orbit-card data-active={active} style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_22s_linear_infinite]">
+    <div data-orbit-card data-active={active} style={{ ...trackStyle(item.category), '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--track-card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_22s_linear_infinite]">
       <button
         type="button"
         onClick={onClick}
@@ -221,7 +234,7 @@ function OrbitCard({ item, angle, index, active, onClick, onHoverChange }: { ite
         onPointerLeave={(event) => { if (event.pointerType === 'mouse') onHoverChange(false) }}
         aria-haspopup="dialog"
         aria-expanded={active}
-        className={`relative block w-full cursor-pointer rounded-[20px] text-left transition-[border-color,scale] hover:border-[var(--gold-mark)] motion-safe:active:scale-[.97] ${glass} ${active ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}
+        className={`relative block w-full cursor-pointer rounded-[20px] text-left transition-[border-color,scale] hover:border-[var(--gold-mark)] motion-safe:active:scale-[.97] ${glass} ${active ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''} ${'art' in item ? 'p-2.5' : 'px-5 py-4 min-[1100px]:px-3.5'}`}
       >
         {'art' in item && <ProjectArt variant={item.art} />}
         <span className={`block ${'art' in item ? 'px-1.5 pt-2.5 pb-1' : ''}`}>
@@ -284,7 +297,7 @@ export default function App() {
   const [descriptions, setDescriptions] = useState<Record<string, string>>({})
   const cards = useRef<HTMLDivElement>(null)
   const cardHovered = useRef(false)
-  const visible = filter === 'Overview' ? items : items.filter((item) => item.category === categories[filter])
+  const visibleTracks = trackOrder.filter((category) => filter === 'Overview' || tracks[category].label === filter)
 
   function updateOrbitSpeed(slow: boolean) {
     cardHovered.current = slow
@@ -310,11 +323,11 @@ export default function App() {
 
         <main
           onAnimationStart={(event) => { if (event.animationName === 'orbit-turn' && cardHovered.current && cards.current?.querySelector('[data-orbit-card] > button:hover')) updateOrbitSpeed(true) }}
-          className="relative isolate mt-4 [--card-width:242px] [--orbit-ry:165px] [--orbit-y:460px] min-[1350px]:[--card-width:260px]"
+          className="relative isolate mt-4 [--card-width:222px] [--orbit-y:490px] min-[1350px]:[--card-width:240px]"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_49%,var(--glow),transparent_65%)]" />
-          <OrbitLines />
-          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[805px] min-[1100px]:pt-[40px]">
+          <OrbitLines categories={visibleTracks} />
+          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[890px] min-[1100px]:pt-[40px]">
             <p className="text-sm font-semibold tracking-[.19em] text-[var(--gold)] uppercase">The graphic design portfolio</p>
             <h1 id="hero-title" className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>
@@ -326,15 +339,28 @@ export default function App() {
           </section>
 
           <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} data-paused={!!selected} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
-            {visible.map((item, index) => {
-              const angle = filter === 'Overview' ? overviewAngles[index] : 200 + index * 360 / visible.length
-              return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} active={selected?.id === item.id} onClick={() => setSelected(item)} onHoverChange={updateOrbitSpeed} />
-            })}
+            {visibleTracks.map((category) => (
+              <section key={category} aria-label={tracks[category].label} className="contents">
+                <h2 className="col-span-full mt-2 text-sm font-semibold tracking-[.14em] text-[var(--gold)] uppercase min-[1100px]:hidden">{tracks[category].label}</h2>
+                {items.filter((item) => item.category === category).map((item, index, group) => {
+                  const angle = filter === 'Overview' ? tracks[category].angles[index] : 200 + index * 360 / group.length
+                  return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} active={selected?.id === item.id} onClick={() => setSelected(item)} onHoverChange={updateOrbitSpeed} />
+                })}
+              </section>
+            ))}
           </div>
         </main>
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-[var(--border)] py-5 text-sm text-[var(--muted)] min-[1100px]:mt-0">
           <span>© {new Date().getFullYear()} {designerName} <span aria-hidden="true" className="mx-1 text-[var(--gold)]">/</span> Graphic Design</span>
+          <ul aria-label="Orbit tracks" className="hidden flex-wrap items-center gap-x-4 gap-y-2 min-[1100px]:flex">
+            {visibleTracks.map((category) => (
+              <li key={category} className="flex items-center gap-2">
+                <svg aria-hidden="true" width="26" height="8" className="text-[var(--gold)]"><path d="M0 4h26" stroke="currentColor" strokeDasharray={tracks[category].dash} /></svg>
+                {tracks[category].label}
+              </li>
+            ))}
+          </ul>
           <span>Portfolio preview</span>
         </footer>
       </div>
