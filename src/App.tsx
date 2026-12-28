@@ -130,7 +130,7 @@ const glass = 'border border-[var(--border)] bg-[var(--glass)] shadow-[0_8px_26p
 
 function OrbitCard({ item, angle, index, active, onClick }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void }) {
   return (
-    <div data-orbit-card data-active={active} style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_28s_linear_infinite]">
+    <div data-orbit-card data-active={active} style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_22s_linear_infinite]">
       <button type="button" onClick={onClick} aria-haspopup="dialog" aria-expanded={active} className={`relative block w-full cursor-pointer rounded-[20px] text-left transition-[border-color,scale] hover:border-[var(--gold-mark)] motion-safe:active:scale-[.97] ${glass} ${active ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}>
         {'art' in item && <ProjectArt variant={item.art} />}
         <span className={`block ${'art' in item ? 'px-1.5 pt-2.5 pb-1' : ''}`}>
@@ -192,7 +192,17 @@ export default function App() {
   const [selected, setSelected] = useState<Item | null>(null)
   const [descriptions, setDescriptions] = useState<Record<string, string>>({})
   const cards = useRef<HTMLDivElement>(null)
+  const cursorInOrbit = useRef(false)
   const visible = filter === 'Overview' ? items : items.filter((item) => item.category === categories[filter])
+
+  function updateOrbitSpeed(slow: boolean) {
+    cursorInOrbit.current = slow
+    for (const animation of cards.current?.getAnimations({ subtree: true }) ?? []) {
+      if ('animationName' in animation && animation.animationName === 'orbit-turn') {
+        animation.updatePlaybackRate(slow ? 0.5 : 1)
+      }
+    }
+  }
 
   function explore() {
     setFilter('Projects')
@@ -217,7 +227,12 @@ export default function App() {
           </button>
         </header>
 
-        <main className="relative isolate mt-4 [--card-width:242px] [--orbit-ry:165px] [--orbit-y:460px] min-[1350px]:[--card-width:260px]">
+        <main
+          onPointerEnter={(event) => { if (event.pointerType === 'mouse') updateOrbitSpeed(true) }}
+          onPointerLeave={(event) => { if (event.pointerType === 'mouse') updateOrbitSpeed(false) }}
+          onAnimationStart={(event) => { if (event.animationName === 'orbit-turn' && cursorInOrbit.current) updateOrbitSpeed(true) }}
+          className="relative isolate mt-4 [--card-width:242px] [--orbit-ry:165px] [--orbit-y:460px] min-[1350px]:[--card-width:260px]"
+        >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_49%,var(--glow),transparent_65%)]" />
           <OrbitLines />
           <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[805px] min-[1100px]:pt-[40px]">
