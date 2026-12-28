@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react'
 
 const items = [
   { id: 'forma', category: 'Project', title: 'Forma Studio', detail: 'Visual identity', art: 'forma' },
@@ -127,6 +127,89 @@ function OrbitLines() {
 }
 
 const glass = 'border border-[var(--border)] bg-[var(--glass)] shadow-[0_8px_26px_var(--shadow),inset_0_1px_0_var(--shine)] backdrop-blur-xl'
+const navLabel = 'inline-block motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-px motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105 motion-safe:group-active:scale-95'
+
+function PortfolioNav({ filter, dark, onFilter, onToggleTheme }: { filter: Filter; dark: boolean; onFilter: (filter: Filter) => void; onToggleTheme: () => void }) {
+  const header = useRef<HTMLElement>(null)
+  const slider = useRef<HTMLDivElement>(null)
+  const lens = useRef<HTMLDivElement>(null)
+  const previousTarget = useRef<string | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [focused, setFocused] = useState<string | null>(null)
+  const target = hovered ?? focused ?? filter
+
+  useLayoutEffect(() => {
+    const bar = header.current
+    const pill = slider.current
+    const glassLens = lens.current
+    if (!bar || !pill || !glassLens) return
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-nav-item]'))
+    const button = buttons.find((entry) => entry.dataset.navItem === target)
+    if (!button) return
+
+    function placeLens() {
+      if (!bar || !button || !pill) return
+      const bounds = bar.getBoundingClientRect()
+      const next = button.getBoundingClientRect()
+      pill.style.transform = `translate(${next.left - bounds.left - bar.clientLeft}px, ${next.top - bounds.top - bar.clientTop}px)`
+      pill.style.width = `${next.width}px`
+      pill.style.height = `${next.height}px`
+      pill.style.opacity = '1'
+    }
+
+    placeLens()
+    const resize = new ResizeObserver(placeLens)
+    resize.observe(bar)
+    buttons.forEach((entry) => resize.observe(entry))
+    const shouldWobble = previousTarget.current !== null && previousTarget.current !== target
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    previousTarget.current = target
+    const wobble = shouldWobble ? glassLens.animate([
+      { transform: 'scale(1)' },
+      { transform: 'scale(1.16, .88)', offset: .33 },
+      { transform: 'scale(.97, 1.06)', offset: .7 },
+      { transform: 'scale(1)' },
+    ], { duration: 425, easing: 'ease-out' }) : undefined
+    return () => { resize.disconnect(); wobble?.cancel() }
+  }, [target])
+
+  function navEvents(id: string) {
+    return {
+      'data-nav-item': id,
+      onPointerEnter: (event: PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === 'mouse') setHovered(id)
+      },
+      onFocus: (event: FocusEvent<HTMLButtonElement>) => {
+        if (event.currentTarget.matches(':focus-visible')) {
+          setHovered(null)
+          setFocused(id)
+        }
+      },
+      onBlur: () => setFocused(null),
+    }
+  }
+
+  return (
+    <header ref={header} onPointerLeave={() => setHovered(null)} className={`relative z-10 isolate grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-[28px] p-2 sm:px-3 md:grid-cols-[1fr_auto_1fr] ${glass}`}>
+      <div ref={slider} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 opacity-0 motion-safe:transition-[transform,width,height] motion-safe:duration-[390ms] motion-safe:ease-[cubic-bezier(.2,.78,.25,1)]">
+        <div ref={lens} className="size-full rounded-full border border-[var(--border)] bg-linear-to-b from-[var(--shine)] to-[var(--tint)] shadow-[inset_0_1px_1px_var(--shine),0_4px_12px_var(--shadow)]" />
+      </div>
+      <button {...navEvents('brand')} type="button" onClick={() => onFilter('Overview')} className="group relative z-10 flex min-h-11 w-fit cursor-pointer items-center rounded-full px-2.5 text-left">
+        <span className={`text-sm font-bold tracking-[.12em] uppercase ${navLabel}`}>{designerName}<span className="text-[var(--gold)]">.</span></span>
+      </button>
+      <nav aria-label="Portfolio sections" className="relative z-10 col-span-2 row-start-2 flex flex-wrap justify-center gap-x-1 md:col-span-1 md:col-start-2 md:row-start-1">
+        {filters.map((value) => (
+          <button key={value} {...navEvents(value)} type="button" onClick={() => onFilter(value)} aria-pressed={filter === value} className={`group min-h-11 cursor-pointer rounded-full px-2.5 text-sm font-medium transition-colors sm:px-4 ${filter === value ? 'text-[var(--gold)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}>
+            <span className={navLabel}>{value}</span>
+          </button>
+        ))}
+      </nav>
+      <button {...navEvents('theme')} type="button" onClick={onToggleTheme} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} className="group relative z-10 col-start-2 row-start-1 flex min-h-11 cursor-pointer items-center justify-self-end rounded-full border border-[var(--border)] px-3 text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)] md:col-start-3">
+        <span className={navLabel}>{dark ? 'Light mode' : 'Dark mode'}</span>
+      </button>
+    </header>
+  )
+}
 
 function OrbitCard({ item, angle, index, active, onClick, onHoverChange }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void; onHoverChange: (hovered: boolean) => void }) {
   return (
@@ -223,17 +306,7 @@ export default function App() {
   return (
     <div data-theme={dark ? 'dark' : 'light'} className="min-h-screen bg-[var(--page)] text-[var(--ink)] transition-colors">
       <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12 xl:px-16">
-        <header className={`relative z-10 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-[28px] p-2 sm:px-3 md:grid-cols-[1fr_auto_1fr] ${glass}`}>
-          <button type="button" onClick={() => setFilter('Overview')} className="flex min-h-11 w-fit cursor-pointer items-center rounded-full px-2.5 text-left">
-            <span className="text-sm font-bold tracking-[.12em] uppercase">{designerName}<span className="text-[var(--gold)]">.</span></span>
-          </button>
-          <nav aria-label="Portfolio sections" className="col-span-2 row-start-2 flex flex-wrap justify-center gap-x-1 md:col-span-1 md:col-start-2 md:row-start-1">
-            {filters.map((value) => <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`min-h-11 cursor-pointer rounded-full px-2.5 text-sm font-medium transition sm:px-4 ${filter === value ? 'bg-[var(--tint)] text-[var(--gold)]' : 'text-[var(--muted)] hover:bg-[var(--tint)]'}`}>{value}</button>)}
-          </nav>
-          <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} className="col-start-2 row-start-1 flex min-h-11 cursor-pointer items-center gap-2 justify-self-end rounded-full border border-[var(--border)] px-3 text-sm font-medium text-[var(--muted)] hover:bg-[var(--tint)] md:col-start-3">
-            {dark ? 'Light mode' : 'Dark mode'}
-          </button>
-        </header>
+        <PortfolioNav filter={filter} dark={dark} onFilter={setFilter} onToggleTheme={() => setDark((current) => !current)} />
 
         <main
           onAnimationStart={(event) => { if (event.animationName === 'orbit-turn' && cardHovered.current && cards.current?.querySelector('[data-orbit-card] > button:hover')) updateOrbitSpeed(true) }}
