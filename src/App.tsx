@@ -127,10 +127,10 @@ function OrbitLines() {
 
 const glass = 'border border-[var(--border)] bg-[var(--glass)] shadow-[0_8px_26px_var(--shadow),inset_0_1px_0_var(--shine)] backdrop-blur-xl'
 
-function OrbitCard({ item, angle, index, onClick }: { item: Item; angle: number; index: number; onClick: () => void }) {
+function OrbitCard({ item, angle, index, active, onClick }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void }) {
   return (
     <div data-orbit-card style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:z-10 min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:focus-within:z-20 min-[1100px]:hover:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_34s_linear_infinite]">
-      <button type="button" onClick={onClick} aria-haspopup="dialog" className={`group relative block w-full cursor-pointer rounded-[20px] text-left transition-colors hover:border-[var(--gold-mark)] ${glass} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}>
+      <button type="button" onClick={onClick} aria-haspopup="dialog" aria-expanded={active} className={`relative block w-full cursor-pointer rounded-[20px] text-left transition-[border-color,scale] hover:border-[var(--gold-mark)] motion-safe:active:scale-[.97] ${glass} ${active ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}>
         {'art' in item && <ProjectArt variant={item.art} />}
         <span className={`block ${'art' in item ? 'px-1.5 pt-2.5 pb-1' : ''}`}>
           <span className="block text-[12px] font-semibold tracking-[.14em] text-[var(--gold)] uppercase">{item.category}</span>
@@ -153,9 +153,9 @@ function DetailSheet({ item, copy, onSave, onClose }: { item: Item; copy: string
   }, [])
 
   return (
-    <dialog ref={dialog} aria-labelledby="sheet-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[90dvh] w-full max-w-[660px] animate-[sheet-up_.3s_ease-out] overflow-y-auto rounded-t-[28px] border border-[var(--border)] bg-[var(--surface)] p-0 text-[var(--ink)] shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[3px]">
+    <dialog ref={dialog} aria-labelledby="sheet-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[90dvh] w-full max-w-[660px] origin-bottom overflow-y-auto rounded-t-[28px] border border-[var(--border)] border-t-[var(--gold-mark)] bg-[var(--surface)] p-0 text-[var(--ink)] shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[3px] motion-safe:animate-[sheet-up_.36s_ease-out] motion-safe:backdrop:animate-[sheet-backdrop_.32s_ease-out_both]">
       <div className="p-5 sm:p-8">
-        <div className="mx-auto mb-5 h-1 w-9 rounded-full bg-[var(--line)]" />
+        <div className="mx-auto mb-5 h-1 w-9 rounded-full bg-[var(--gold-mark)]" />
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-sm font-semibold tracking-[.15em] text-[var(--gold)] uppercase">{item.category} · {item.detail}</p>
@@ -237,7 +237,7 @@ export default function App() {
           <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} data-paused={motionPaused || !!selected} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
             {visible.map((item, index) => {
               const angle = filter === 'Overview' ? overviewAngles[index] : 200 + index * 360 / visible.length
-              return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} onClick={() => setSelected(item)} />
+              return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} active={selected?.id === item.id} onClick={() => setSelected(item)} />
             })}
           </div>
         </main>
