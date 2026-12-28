@@ -128,10 +128,18 @@ function OrbitLines() {
 
 const glass = 'border border-[var(--border)] bg-[var(--glass)] shadow-[0_8px_26px_var(--shadow),inset_0_1px_0_var(--shine)] backdrop-blur-xl'
 
-function OrbitCard({ item, angle, index, active, onClick }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void }) {
+function OrbitCard({ item, angle, index, active, onClick, onHoverChange }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void; onHoverChange: (hovered: boolean) => void }) {
   return (
     <div data-orbit-card data-active={active} style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_22s_linear_infinite]">
-      <button type="button" onClick={onClick} aria-haspopup="dialog" aria-expanded={active} className={`relative block w-full cursor-pointer rounded-[20px] text-left transition-[border-color,scale] hover:border-[var(--gold-mark)] motion-safe:active:scale-[.97] ${glass} ${active ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}>
+      <button
+        type="button"
+        onClick={onClick}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') onHoverChange(true) }}
+        onPointerLeave={(event) => { if (event.pointerType === 'mouse') onHoverChange(false) }}
+        aria-haspopup="dialog"
+        aria-expanded={active}
+        className={`relative block w-full cursor-pointer rounded-[20px] text-left transition-[border-color,scale] hover:border-[var(--gold-mark)] motion-safe:active:scale-[.97] ${glass} ${active ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}
+      >
         {'art' in item && <ProjectArt variant={item.art} />}
         <span className={`block ${'art' in item ? 'px-1.5 pt-2.5 pb-1' : ''}`}>
           <span className="block text-[12px] font-semibold tracking-[.14em] text-[var(--gold)] uppercase">{item.category}</span>
@@ -192,11 +200,11 @@ export default function App() {
   const [selected, setSelected] = useState<Item | null>(null)
   const [descriptions, setDescriptions] = useState<Record<string, string>>({})
   const cards = useRef<HTMLDivElement>(null)
-  const cursorInOrbit = useRef(false)
+  const cardHovered = useRef(false)
   const visible = filter === 'Overview' ? items : items.filter((item) => item.category === categories[filter])
 
   function updateOrbitSpeed(slow: boolean) {
-    cursorInOrbit.current = slow
+    cardHovered.current = slow
     for (const animation of cards.current?.getAnimations({ subtree: true }) ?? []) {
       if ('animationName' in animation && animation.animationName === 'orbit-turn') {
         animation.updatePlaybackRate(slow ? 0.5 : 1)
@@ -228,9 +236,7 @@ export default function App() {
         </header>
 
         <main
-          onPointerEnter={(event) => { if (event.pointerType === 'mouse') updateOrbitSpeed(true) }}
-          onPointerLeave={(event) => { if (event.pointerType === 'mouse') updateOrbitSpeed(false) }}
-          onAnimationStart={(event) => { if (event.animationName === 'orbit-turn' && cursorInOrbit.current) updateOrbitSpeed(true) }}
+          onAnimationStart={(event) => { if (event.animationName === 'orbit-turn' && cardHovered.current && cards.current?.querySelector('[data-orbit-card] > button:hover')) updateOrbitSpeed(true) }}
           className="relative isolate mt-4 [--card-width:242px] [--orbit-ry:165px] [--orbit-y:460px] min-[1350px]:[--card-width:260px]"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_49%,var(--glow),transparent_65%)]" />
@@ -249,7 +255,7 @@ export default function App() {
           <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} data-paused={!!selected} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
             {visible.map((item, index) => {
               const angle = filter === 'Overview' ? overviewAngles[index] : 200 + index * 360 / visible.length
-              return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} active={selected?.id === item.id} onClick={() => setSelected(item)} />
+              return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} active={selected?.id === item.id} onClick={() => setSelected(item)} onHoverChange={updateOrbitSpeed} />
             })}
           </div>
         </main>
