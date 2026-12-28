@@ -308,14 +308,6 @@ export default function App() {
     }
   }
 
-  function explore() {
-    setFilter('Projects')
-    if (window.innerWidth < 1100) {
-      cards.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
-    }
-    cards.current?.focus({ preventScroll: true })
-  }
-
   return (
     <div data-theme={dark ? 'dark' : 'light'} className="min-h-screen bg-[var(--page)] text-[var(--ink)] transition-colors">
       <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12 xl:px-16">
@@ -327,18 +319,15 @@ export default function App() {
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_49%,var(--glow),transparent_65%)]" />
           <OrbitLines categories={visibleTracks} />
-          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[890px] min-[1100px]:pt-[40px]">
+          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[850px] min-[1100px]:pt-[40px]">
             <p className="text-sm font-semibold tracking-[.19em] text-[var(--gold)] uppercase">The graphic design portfolio</p>
             <h1 id="hero-title" className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>
             <HeroVisual />
-            <div className="flex flex-col items-center gap-2 min-[1100px]:absolute min-[1100px]:bottom-5">
-              <button type="button" onClick={explore} className="min-h-11 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--surface)] shadow-[0_5px_12px_var(--shadow)] transition-opacity hover:opacity-85">Explore projects</button>
-              <span className="text-sm text-[var(--muted)]">Tap any card to find out more</span>
-            </div>
+            <p className="text-sm text-[var(--muted)] min-[1100px]:absolute min-[1100px]:bottom-5">Tap any card to find out more</p>
           </section>
 
-          <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} data-paused={!!selected} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
+          <div ref={cards} data-paused={!!selected} className="relative mt-7 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
             {visibleTracks.map((category) => (
               <section key={category} aria-label={tracks[category].label} className="contents">
                 <h2 className="col-span-full mt-2 text-sm font-semibold tracking-[.14em] text-[var(--gold)] uppercase min-[1100px]:hidden">{tracks[category].label}</h2>
