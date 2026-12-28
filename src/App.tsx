@@ -15,19 +15,25 @@ const filters = ['Overview', 'Projects', 'Skills', 'Certificates'] as const
 type Filter = typeof filters[number]
 const trackOrder = ['Project', 'Skill', 'Certificate'] as const
 const tracks = {
-  Project: { label: 'Projects', radiusX: 1, radiusY: 203, phoneRadiusY: 138, width: 'var(--card-width)', dash: '7 7', angles: [210, 24] },
-  Skill: { label: 'Skills', radiusX: .84, radiusY: 160, phoneRadiusY: 112, width: '192px', dash: '2 5', angles: [272, 322, 86] },
-  Certificate: { label: 'Certificates', radiusX: .67, radiusY: 111, phoneRadiusY: 84, width: '216px', dash: undefined, angles: [148] },
+  Project: { label: 'Projects', radiusX: 1, radiusY: 203, width: 'var(--card-width)', dash: '7 7', angles: [210, 24], phoneInset: [34, 6], phoneBorder: 'border-dashed' },
+  Skill: { label: 'Skills', radiusX: .84, radiusY: 160, width: '192px', dash: '2 5', angles: [272, 322, 86], phoneInset: [49, 16], phoneBorder: 'border-dotted' },
+  Certificate: { label: 'Certificates', radiusX: .67, radiusY: 111, width: '216px', dash: undefined, angles: [148], phoneInset: [66, 27], phoneBorder: 'border-solid' },
 } as const
+const phonePhases: Record<Item['id'], number> = { forma: 82, branding: 98, type: 14, sola: 31, digital: 47, hackathon: 64 }
 const sectionCopy = {
   Project: { title: 'Projects', kicker: 'Selected work', intro: 'Visual identity and editorial design. Open a project to see it up close.' },
   Skill: { title: 'Skills', kicker: 'Design practice', intro: 'From brand strategy and typography to interfaces and digital graphics.' },
   Certificate: { title: 'Certificates', kicker: 'Events & participation', intro: 'A space for hackathons and other design milestones.' },
 } as const
 
-function trackStyle(category: Category, phone = false): CSSProperties {
+function trackStyle(category: Category): CSSProperties {
   const track = tracks[category]
-  return { '--track-x': track.radiusX, '--track-y': `${phone ? track.phoneRadiusY : track.radiusY}px`, '--track-card-width': phone ? 'var(--card-width)' : track.width } as CSSProperties
+  return { '--track-x': track.radiusX, '--track-y': `${track.radiusY}px`, '--track-card-width': track.width } as CSSProperties
+}
+
+function phoneTrackStyle(category: Category): CSSProperties {
+  const [vertical, horizontal] = tracks[category].phoneInset
+  return { '--phone-y': `${vertical}px`, '--phone-x': `calc(var(--card-width) / 2 + ${horizontal}px)` } as CSSProperties
 }
 const designerName = 'Saurab Bhagat'
 // Set this to the portrait asset URL when it is ready.
@@ -134,11 +140,11 @@ function ProjectArt({ variant, wide = false }: { variant: 'forma' | 'sola'; wide
   )
 }
 
-function OrbitLines({ categories, phoneActive }: { categories: readonly Category[]; phoneActive?: Category }) {
+function OrbitLines({ categories }: { categories: readonly Category[] }) {
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${phoneActive ? 'min-[1100px]:hidden' : 'hidden min-[1100px]:block'}`}>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden min-[1100px]:block">
       {categories.map((category) => (
-        <svg key={category} style={trackStyle(category, !!phoneActive)} viewBox="0 0 1000 400" preserveAspectRatio="none" className={`absolute top-[var(--orbit-y)] left-1/2 h-[calc(var(--track-y)*2)] w-[calc((100%_-_var(--card-width)_-_2*var(--orbit-inset,12px))*var(--track-x))] -translate-1/2 overflow-visible ${phoneActive === category ? 'text-[var(--gold-mark)]' : 'text-[var(--line)]'} ${phoneActive && phoneActive !== category ? 'opacity-45' : ''}`}>
+        <svg key={category} style={trackStyle(category)} viewBox="0 0 1000 400" preserveAspectRatio="none" className="absolute top-[var(--orbit-y)] left-1/2 h-[calc(var(--track-y)*2)] w-[calc((100%_-_var(--card-width)_-_24px)*var(--track-x))] -translate-1/2 overflow-visible text-[var(--line)]">
           <ellipse cx="500" cy="200" rx="500" ry="200" fill="none" stroke="currentColor" strokeDasharray={tracks[category].dash} vectorEffect="non-scaling-stroke" />
         </svg>
       ))}
@@ -146,12 +152,14 @@ function OrbitLines({ categories, phoneActive }: { categories: readonly Category
   )
 }
 
-function PhoneOrbitCards({ category, selected, onOpen }: { category: Category; selected: Item | null; onOpen: (item: Item) => void }) {
-  const entries = items.filter((item) => item.category === category)
+function PhoneOrbitCards({ selected, onOpen }: { selected: Item | null; onOpen: (item: Item) => void }) {
   return (
-    <div role="group" aria-label={`${tracks[category].label} orbit`} data-paused={!!selected} className="min-[1100px]:hidden [&:has(:focus-visible)_[data-phone-card]]:[animation-play-state:paused] [&[data-paused=true]_[data-phone-card]]:[animation-play-state:paused]">
-      {entries.map((item, index) => (
-        <div key={item.id} data-phone-card data-active={selected?.id === item.id} style={{ ...trackStyle(category, true), '--phase': `${150 + index * 360 / entries.length}deg` } as CSSProperties} className="orbit-card absolute w-[var(--card-width)] -translate-1/2 has-[:focus-visible]:z-20 data-[active=true]:z-20 motion-safe:max-[1099px]:animate-[orbit-turn_30s_linear_infinite]">
+    <div role="group" aria-label="Projects, skills, and certificates in orbit" data-paused={!!selected} className="min-[1100px]:hidden [&:has(:focus-visible)_[data-phone-card]]:[animation-play-state:paused] [&[data-paused=true]_[data-phone-card]]:[animation-play-state:paused]">
+      {trackOrder.map((category) => (
+        <div key={category} aria-hidden="true" style={phoneTrackStyle(category)} className={`pointer-events-none absolute inset-x-[var(--phone-x)] inset-y-[var(--phone-y)] rounded-full border border-[var(--line)] ${tracks[category].phoneBorder}`} />
+      ))}
+      {items.map((item) => (
+        <div key={item.id} data-phone-card data-active={selected?.id === item.id} style={{ ...phoneTrackStyle(item.category), '--phone-phase': `${phonePhases[item.id]}%` } as CSSProperties} className="phone-orbit-card absolute top-0 left-0 z-[12] w-[var(--card-width)] has-[:focus-visible]:z-20 data-[active=true]:z-20 motion-safe:max-[1099px]:animate-[phone-orbit-turn_30s_linear_infinite]">
           <button type="button" aria-haspopup="dialog" aria-expanded={selected?.id === item.id} onClick={() => onOpen(item)} className={`flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[16px] px-2 py-2.5 text-center text-sm leading-tight font-semibold ${glass} ${selected?.id === item.id ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''}`}>
             {item.title}
           </button>
@@ -359,7 +367,6 @@ function DetailSheet({ item, copy, onSave, onClose }: { item: Item; copy: string
 export default function App() {
   const [dark, setDark] = useState(false)
   const [filter, setFilter] = useState<Filter>('Overview')
-  const [phoneTrack, setPhoneTrack] = useState<Category>('Project')
   const [selected, setSelected] = useState<Item | null>(null)
   const [descriptions, setDescriptions] = useState<Record<string, string>>({})
   const cards = useRef<HTMLDivElement>(null)
@@ -377,8 +384,6 @@ export default function App() {
 
   function navigate(next: Filter) {
     setFilter(next)
-    const chosenTrack = trackOrder.find((category) => tracks[category].label === next)
-    if (chosenTrack) setPhoneTrack(chosenTrack)
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
     const destination = document.getElementById(next === 'Overview' ? 'hero-title' : next.toLowerCase())
     destination?.focus({ preventScroll: true })
@@ -402,13 +407,9 @@ export default function App() {
             <p className="text-sm font-semibold tracking-[.19em] text-[var(--gold)] uppercase">The graphic design portfolio</p>
             <h1 id="hero-title" tabIndex={-1} className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>
-            <div role="group" aria-label="Choose an orbit track" className="mt-5 flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-[22px] border border-[var(--border)] bg-[var(--glass)] p-1 min-[1100px]:hidden">
-              {trackOrder.map((category) => <button key={category} type="button" aria-pressed={phoneTrack === category} onClick={() => setPhoneTrack(category)} className={`min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold ${phoneTrack === category ? 'bg-[var(--tint)] text-[var(--gold)]' : 'text-[var(--muted)] hover:bg-[var(--tint)]'}`}>{tracks[category].label}</button>)}
-            </div>
-            <div className="relative mt-1 h-[350px] w-full [--card-width:clamp(108px,30vw,128px)] [--orbit-inset:6px] max-[1099px]:[--orbit-y:50%] min-[1100px]:contents">
-              <OrbitLines categories={trackOrder} phoneActive={phoneTrack} />
+            <div className="relative mt-2 h-[460px] w-full max-w-[440px] max-[1099px]:[--card-width:clamp(102px,27vw,122px)] min-[1100px]:contents">
               <HeroVisual />
-              <PhoneOrbitCards category={phoneTrack} selected={selected} onOpen={setSelected} />
+              <PhoneOrbitCards selected={selected} onOpen={setSelected} />
             </div>
             <p className="text-sm text-[var(--muted)] min-[1100px]:absolute min-[1100px]:bottom-5">Tap any orbit card or scroll down to explore</p>
           </section>
