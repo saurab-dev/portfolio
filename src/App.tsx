@@ -1,44 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
-
-type IconName = 'spark' | 'pen' | 'type' | 'layers' | 'award' | 'arrow' | 'down' | 'moon' | 'sun' | 'close'
-
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, React.ReactNode> = {
-    spark: <path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z" />,
-    pen: <><path d="m12 3 8 8-3 8-8 2-6-6 2-8 7-4Z" /><path d="m3 21 8-8m3-3a2 2 0 1 1-3 3 2 2 0 0 1 3-3Z" /></>,
-    type: <><path d="m3 19 6-14 6 14M5 14h8m3-3h5m-2.5 0v8" /></>,
-    layers: <><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" /></>,
-    award: <><circle cx="12" cy="9" r="5.5" /><path d="m8 13-2 8 6-3 6 3-2-8m-6-4 1.5 1.5L14 8" /></>,
-    arrow: <path d="M6 18 18 6M8 6h10v10" />,
-    down: <path d="M12 4v15m-6-6 6 6 6-6" />,
-    moon: <path d="M20.5 15A8.5 8.5 0 0 1 9 3.5 8.6 8.6 0 1 0 20.5 15Z" />,
-    sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
-    close: <path d="m6 6 12 12M18 6 6 18" />,
-  }
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>
-}
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 const items = [
   { id: 'forma', category: 'Project', title: 'Forma Studio', detail: 'Visual identity', art: 'forma' },
-  { id: 'branding', category: 'Skill', title: 'Brand Identity', detail: 'Strategy & visual systems', icon: 'pen' },
-  { id: 'type', category: 'Skill', title: 'Typography', detail: 'Type & layout', icon: 'type' },
-  { id: 'digital', category: 'Skill', title: 'Digital Design', detail: 'Interfaces & graphics', icon: 'layers' },
+  { id: 'branding', category: 'Skill', title: 'Brand Identity', detail: 'Strategy & visual systems' },
+  { id: 'type', category: 'Skill', title: 'Typography', detail: 'Type & layout' },
+  { id: 'digital', category: 'Skill', title: 'Digital Design', detail: 'Interfaces & graphics' },
   { id: 'sola', category: 'Project', title: 'Sola Editorial', detail: 'Art direction', art: 'sola' },
-  { id: 'hackathon', category: 'Certificate', title: 'Design Hackathon', detail: 'Certificate of participation', icon: 'award' },
+  { id: 'hackathon', category: 'Certificate', title: 'Design Hackathon', detail: 'Certificate of participation' },
 ] as const
 
 type Item = typeof items[number]
 const filters = ['Overview', 'Projects', 'Skills', 'Certificates'] as const
 type Filter = typeof filters[number]
 const categories = { Projects: 'Project', Skills: 'Skill', Certificates: 'Certificate' } as const
-const slots = [
-  'min-[1100px]:left-[5%] min-[1100px]:top-[112px]',
-  'min-[1100px]:left-0 min-[1100px]:top-[339px]',
-  'min-[1100px]:left-[10%] min-[1100px]:top-[497px]',
-  'min-[1100px]:right-[6%] min-[1100px]:top-[109px]',
-  'min-[1100px]:right-0 min-[1100px]:top-[263px]',
-  'min-[1100px]:right-[7%] min-[1100px]:top-[495px]',
-]
+const overviewAngles = [210, 150, 90, 270, 330, 30]
+// Set this to the portrait asset URL when it is ready.
+const portrait = { src: '', alt: 'Portrait of the designer' }
 
 // The ribbon is built from a twisted surface and lit in 3D, then rendered as SVG.
 type Vector = [number, number, number]
@@ -97,11 +74,18 @@ function Ribbon() {
       <ellipse cx="220" cy="170" rx="215" ry="149" fill="url(#ribbon-aura)" />
       <ellipse cx="226" cy="305" rx="143" ry="17" fill="url(#ribbon-shadow)" />
       {ribbon.map((face) => <polygon key={face.d} points={face.d} fill={face.fill} stroke={face.fill} strokeWidth=".7" strokeLinejoin="round" />)}
-      <g fill="none" stroke="#b98829" strokeWidth="1">
-        <path d="M367 54v18m-9-9h18M69 227v14m-7-7h14M102 70v8m-4-4h8" />
-        <circle cx="377" cy="207" r="2" /><circle cx="61" cy="127" r="2" />
-      </g>
     </svg>
+  )
+}
+
+function HeroVisual() {
+  const [imageFailed, setImageFailed] = useState(false)
+  return (
+    <div className="pointer-events-none relative -my-1 w-full max-w-[415px] sm:my-0 min-[1100px]:absolute min-[1100px]:top-[var(--orbit-y)] min-[1100px]:max-w-[370px] min-[1100px]:-translate-y-1/2">
+      {portrait.src && !imageFailed ? (
+        <img src={portrait.src} alt={portrait.alt} onError={() => setImageFailed(true)} className="mx-auto aspect-square w-[76%] rounded-full border border-[var(--border)] object-cover shadow-[0_12px_48px_var(--shadow)]" />
+      ) : <Ribbon />}
+    </div>
   )
 }
 
@@ -134,36 +118,27 @@ function ProjectArt({ variant }: { variant: 'forma' | 'sola' }) {
 
 function OrbitLines() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1240 660" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 hidden size-full text-[var(--line)] min-[1100px]:block">
-      <g fill="none" stroke="currentColor">
-        <ellipse cx="620" cy="344" rx="545" ry="177" transform="rotate(-10 620 344)" strokeDasharray="3 7" />
-        <ellipse cx="620" cy="344" rx="511" ry="190" transform="rotate(12 620 344)" strokeDasharray="3 7" />
-        <ellipse cx="620" cy="345" rx="352" ry="237" strokeDasharray="2 8" />
-      </g>
-      <g fill="var(--gold-mark)">
-        <circle cx="353" cy="180" r="3" /><circle cx="374" cy="522" r="3.5" /><circle cx="884" cy="187" r="3" /><circle cx="878" cy="501" r="3.5" /><circle cx="1055" cy="215" r="2.5" /><circle cx="201" cy="462" r="2.5" />
-        <path d="M314 258h15m-7.5-7.5v15M920 434h16m-8-8v16M443 94h10m-5-5v10M792 569h10m-5-5v10" stroke="var(--gold-mark)" />
-      </g>
+    <svg aria-hidden="true" viewBox="0 0 1000 400" preserveAspectRatio="none" className="pointer-events-none absolute top-[var(--orbit-y)] left-1/2 hidden h-[calc(var(--orbit-ry)*2)] w-[calc(100%_-_var(--card-width)_-_24px)] -translate-1/2 overflow-visible text-[var(--line)] min-[1100px]:block">
+      <ellipse cx="500" cy="200" rx="500" ry="200" fill="none" stroke="currentColor" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
+      <ellipse cx="500" cy="200" rx="442" ry="174" fill="none" stroke="currentColor" strokeOpacity=".45" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
 
 const glass = 'border border-[var(--border)] bg-[var(--glass)] shadow-[0_8px_26px_var(--shadow),inset_0_1px_0_var(--shine)] backdrop-blur-xl'
 
-function OrbitCard({ item, slot, onClick }: { item: Item; slot: number; onClick: () => void }) {
+function OrbitCard({ item, angle, index, onClick }: { item: Item; angle: number; index: number; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-haspopup="dialog" className={`group relative w-full cursor-pointer rounded-[20px] text-left transition hover:-translate-y-1 hover:border-[var(--gold-mark)] min-[1100px]:absolute min-[1100px]:w-[242px] min-[1350px]:w-[260px] ${glass} ${slots[slot]} ${'art' in item ? 'p-2.5' : 'p-3.5'}`}>
-      {'art' in item && <ProjectArt variant={item.art} />}
-      <span className={`flex items-center gap-3 ${'art' in item ? 'px-1.5 pt-2.5 pb-1' : ''}`}>
-        {'icon' in item && <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border border-[var(--border)] bg-[var(--tint)] text-[var(--gold)]"><Icon name={item.icon} /></span>}
-        <span className="min-w-0 flex-1">
+    <div data-orbit-card style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:z-10 min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:focus-within:z-20 min-[1100px]:hover:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_34s_linear_infinite]">
+      <button type="button" onClick={onClick} aria-haspopup="dialog" className={`group relative block w-full cursor-pointer rounded-[20px] text-left transition-colors hover:border-[var(--gold-mark)] ${glass} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}>
+        {'art' in item && <ProjectArt variant={item.art} />}
+        <span className={`block ${'art' in item ? 'px-1.5 pt-2.5 pb-1' : ''}`}>
           <span className="block text-[12px] font-semibold tracking-[.14em] text-[var(--gold)] uppercase">{item.category}</span>
           <span className="mt-0.5 block text-[15px] leading-tight font-semibold">{item.title}</span>
           <span className="mt-0.5 block text-sm leading-snug text-[var(--muted)]">{item.detail}</span>
         </span>
-        <span className="self-start rounded-full p-1.5 text-[var(--gold)] transition group-hover:bg-[var(--tint)]"><Icon name="arrow" size={15} /></span>
-      </span>
-    </button>
+      </button>
+    </div>
   )
 }
 
@@ -186,7 +161,7 @@ function DetailSheet({ item, copy, onSave, onClose }: { item: Item; copy: string
             <p className="text-sm font-semibold tracking-[.15em] text-[var(--gold)] uppercase">{item.category} · {item.detail}</p>
             <h2 id="sheet-title" className="mt-1 font-display text-5xl leading-none">{item.title}</h2>
           </div>
-          <button autoFocus type="button" onClick={onClose} aria-label="Close details" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[var(--border)] hover:bg-[var(--tint)]"><Icon name="close" /></button>
+          <button autoFocus type="button" onClick={onClose} className="min-h-11 shrink-0 cursor-pointer rounded-full border border-[var(--border)] px-4 text-sm font-medium hover:bg-[var(--tint)]">Close</button>
         </div>
         {'art' in item && <div className="mt-5"><ProjectArt variant={item.art} /></div>}
         {editing ? (
@@ -212,6 +187,7 @@ function DetailSheet({ item, copy, onSave, onClose }: { item: Item; copy: string
 
 export default function App() {
   const [dark, setDark] = useState(false)
+  const [motionPaused, setMotionPaused] = useState(false)
   const [filter, setFilter] = useState<Filter>('Overview')
   const [selected, setSelected] = useState<Item | null>(null)
   const [descriptions, setDescriptions] = useState<Record<string, string>>({})
@@ -230,46 +206,45 @@ export default function App() {
     <div data-theme={dark ? 'dark' : 'light'} className="min-h-screen bg-[var(--page)] text-[var(--ink)] transition-colors">
       <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12 xl:px-16">
         <header className={`relative z-10 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-[28px] p-2 sm:px-3 md:grid-cols-[1fr_auto_1fr] ${glass}`}>
-          <button type="button" onClick={() => setFilter('Overview')} className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5 rounded-full px-1.5 text-left">
-            <span className="grid size-9 place-items-center rounded-full border border-[var(--border)] bg-[var(--tint)] text-[var(--gold)]"><Icon name="spark" size={18} /></span>
+          <button type="button" onClick={() => setFilter('Overview')} className="flex min-h-11 w-fit cursor-pointer items-center rounded-full px-2.5 text-left">
             <span className="text-sm font-bold tracking-[.12em] uppercase">Your Name<span className="text-[var(--gold)]">.</span></span>
           </button>
           <nav aria-label="Portfolio sections" className="col-span-2 row-start-2 flex flex-wrap justify-center gap-x-1 md:col-span-1 md:col-start-2 md:row-start-1">
             {filters.map((value) => <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`min-h-11 cursor-pointer rounded-full px-2.5 text-sm font-medium transition sm:px-4 ${filter === value ? 'bg-[var(--tint)] text-[var(--gold)]' : 'text-[var(--muted)] hover:bg-[var(--tint)]'}`}>{value}</button>)}
           </nav>
           <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} className="col-start-2 row-start-1 flex min-h-11 cursor-pointer items-center gap-2 justify-self-end rounded-full border border-[var(--border)] px-3 text-sm font-medium text-[var(--muted)] hover:bg-[var(--tint)] md:col-start-3">
-            <Icon name={dark ? 'sun' : 'moon'} size={17} /><span>{dark ? 'Light' : 'Dark'}</span>
+            {dark ? 'Light mode' : 'Dark mode'}
           </button>
         </header>
 
-        <main className="relative isolate mt-4 min-[1100px]:min-h-[660px]">
+        <main className="relative isolate mt-4 [--card-width:242px] [--orbit-ry:165px] [--orbit-y:460px] min-[1350px]:[--card-width:260px]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_49%,var(--glow),transparent_65%)]" />
           <OrbitLines />
-          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:pt-[49px]">
-            <p className="inline-flex items-center gap-2 text-[12px] font-semibold tracking-[.23em] text-[var(--gold)] uppercase"><Icon name="spark" size={13} /> The graphic design portfolio</p>
+          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[805px] min-[1100px]:pt-[40px]">
+            <p className="text-sm font-semibold tracking-[.19em] text-[var(--gold)] uppercase">The graphic design portfolio</p>
             <h1 id="hero-title" className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>
-            <div className="pointer-events-none -my-1 w-full max-w-[415px] sm:my-0"><Ribbon /></div>
-            <button type="button" onClick={explore} className="z-10 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--surface)] shadow-[0_5px_12px_var(--shadow)] transition hover:-translate-y-0.5">Explore projects <Icon name="down" size={16} /></button>
-            <span className="mt-3 text-sm text-[var(--muted)]">Tap any card to find out more</span>
+            <HeroVisual />
+            <div className="flex flex-col items-center gap-2 min-[1100px]:absolute min-[1100px]:bottom-5">
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={explore} className="min-h-11 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--surface)] shadow-[0_5px_12px_var(--shadow)] transition-opacity hover:opacity-85">Explore projects</button>
+                <button type="button" onClick={() => setMotionPaused(!motionPaused)} className="hidden min-h-11 min-w-[127px] cursor-pointer rounded-full border border-[var(--border)] bg-[var(--glass)] px-4 text-sm font-medium hover:bg-[var(--tint)] min-[1100px]:motion-safe:block">{motionPaused ? 'Resume orbit' : 'Pause orbit'}</button>
+              </div>
+              <span className="text-sm text-[var(--muted)]">Tap any card to find out more</span>
+            </div>
           </section>
 
-          <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0">
+          <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} data-paused={motionPaused || !!selected} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&:has(button:hover)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
             {visible.map((item, index) => {
-              const slot = filter === 'Overview' ? index : visible.length === 1 ? 4 : [0, 4, 2][index]
-              return <OrbitCard key={item.id} item={item} slot={slot} onClick={() => setSelected(item)} />
+              const angle = filter === 'Overview' ? overviewAngles[index] : 200 + index * 360 / visible.length
+              return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} onClick={() => setSelected(item)} />
             })}
           </div>
         </main>
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-[var(--border)] py-5 text-sm text-[var(--muted)] min-[1100px]:mt-0">
           <span>© {new Date().getFullYear()} Your Name <span aria-hidden="true" className="mx-1 text-[var(--gold)]">/</span> Graphic Design</span>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {[['Projects', 'bg-[var(--gold-mark)]'], ['Skills', 'bg-[var(--gold)]'], ['Certificates', 'border border-[var(--gold)]']].map(([label, color]) => (
-              <span key={label} className="flex items-center gap-1.5"><span aria-hidden="true" className={`size-2 rounded-full ${color}`} />{label}</span>
-            ))}
-          </div>
-          <span className="flex items-center gap-2"><Icon name="spark" size={13} /> Portfolio preview</span>
+          <span>Portfolio preview</span>
         </footer>
       </div>
       {selected && <DetailSheet key={selected.id} item={selected} copy={descriptions[selected.id] ?? ''} onClose={() => setSelected(null)} onSave={(text) => setDescriptions((current) => ({ ...current, [selected.id]: text }))} />}
