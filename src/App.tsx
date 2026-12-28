@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react'
 
 const items = [
   { id: 'forma', category: 'Project', title: 'Forma Studio', detail: 'Visual identity', art: 'forma' },
@@ -18,6 +18,11 @@ const tracks = {
   Project: { label: 'Projects', radiusX: 1, radiusY: 203, width: 'var(--card-width)', dash: '7 7', angles: [210, 24] },
   Skill: { label: 'Skills', radiusX: .84, radiusY: 160, width: '192px', dash: '2 5', angles: [272, 322, 86] },
   Certificate: { label: 'Certificates', radiusX: .67, radiusY: 111, width: '216px', dash: undefined, angles: [148] },
+} as const
+const sectionCopy = {
+  Project: { title: 'Projects', kicker: 'Selected work', intro: 'Visual identity and editorial design. Open a project to see it up close.' },
+  Skill: { title: 'Skills', kicker: 'Design practice', intro: 'From brand strategy and typography to interfaces and digital graphics.' },
+  Certificate: { title: 'Certificates', kicker: 'Events & participation', intro: 'A space for hackathons and other design milestones.' },
 } as const
 
 function trackStyle(category: Category): CSSProperties {
@@ -100,11 +105,13 @@ function HeroVisual() {
   )
 }
 
-function ProjectArt({ variant }: { variant: 'forma' | 'sola' }) {
+function ProjectArt({ variant, wide = false }: { variant: 'forma' | 'sola'; wide?: boolean }) {
+  const gradientId = useId()
+  const size = wide ? 'block aspect-[264/112] h-auto w-full rounded-[16px]' : 'h-[108px] w-full rounded-[13px]'
   return variant === 'forma' ? (
-    <svg aria-hidden="true" viewBox="0 0 264 112" preserveAspectRatio="xMidYMid slice" className="h-[108px] w-full rounded-[13px] bg-[#29251f]">
-      <defs><linearGradient id="forma-bg" x2="1" y2="1"><stop stopColor="#30291f" /><stop offset="1" stopColor="#171610" /></linearGradient></defs>
-      <path fill="url(#forma-bg)" d="M0 0h264v112H0z" />
+    <svg aria-hidden="true" viewBox="0 0 264 112" preserveAspectRatio="xMidYMid slice" className={`${size} bg-[#29251f]`}>
+      <defs><linearGradient id={gradientId} x2="1" y2="1"><stop stopColor="#30291f" /><stop offset="1" stopColor="#171610" /></linearGradient></defs>
+      <path fill={`url(#${gradientId})`} d="M0 0h264v112H0z" />
       <g fill="none" stroke="#a78b52" strokeWidth=".6" opacity=".72" transform="translate(196 63) rotate(-22)">
         <circle r="55" /><circle r="44" /><circle r="33" /><ellipse rx="22" ry="55" /><ellipse rx="37" ry="55" /><path d="M-55 0H55M0-55V55" />
       </g>
@@ -112,9 +119,9 @@ function ProjectArt({ variant }: { variant: 'forma' | 'sola' }) {
       <text x="15" y="78" fill="#f6e9ce" fontSize="48" fontFamily="Georgia" fontStyle="italic">forma.</text>
     </svg>
   ) : (
-    <svg aria-hidden="true" viewBox="0 0 264 112" preserveAspectRatio="xMidYMid slice" className="h-[108px] w-full rounded-[13px] bg-[#e6c797]">
-      <defs><linearGradient id="sola-bg" x2="1" y2="1"><stop stopColor="#f2ddbb" /><stop offset="1" stopColor="#c88e4d" /></linearGradient></defs>
-      <path fill="url(#sola-bg)" d="M0 0h264v112H0z" />
+    <svg aria-hidden="true" viewBox="0 0 264 112" preserveAspectRatio="xMidYMid slice" className={`${size} bg-[#e6c797]`}>
+      <defs><linearGradient id={gradientId} x2="1" y2="1"><stop stopColor="#f2ddbb" /><stop offset="1" stopColor="#c88e4d" /></linearGradient></defs>
+      <path fill={`url(#${gradientId})`} d="M0 0h264v112H0z" />
       <g transform="rotate(-12 165 56)">
         <rect x="128" y="-14" width="91" height="155" fill="#684126" opacity=".25" transform="translate(6 5)" />
         <rect x="128" y="-14" width="91" height="155" fill="#efe1c7" />
@@ -224,9 +231,9 @@ function PortfolioNav({ filter, dark, onFilter, onToggleTheme }: { filter: Filte
   )
 }
 
-function OrbitCard({ item, angle, index, active, onClick, onHoverChange }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void; onHoverChange: (hovered: boolean) => void }) {
+function OrbitCard({ item, angle, active, onClick, onHoverChange }: { item: Item; angle: number; active: boolean; onClick: () => void; onHoverChange: (hovered: boolean) => void }) {
   return (
-    <div data-orbit-card data-active={active} style={{ ...trackStyle(item.category), '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--track-card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_22s_linear_infinite]">
+    <div data-orbit-card data-active={active} style={{ ...trackStyle(item.category), '--phase': `${angle}deg` } as CSSProperties} className="orbit-card absolute w-[var(--track-card-width)] -translate-1/2 has-[:focus-visible]:z-20 data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_22s_linear_infinite]">
       <button
         type="button"
         onClick={onClick}
@@ -243,6 +250,50 @@ function OrbitCard({ item, angle, index, active, onClick, onHoverChange }: { ite
           <span className="mt-0.5 block text-sm leading-snug text-[var(--muted)]">{item.detail}</span>
         </span>
       </button>
+    </div>
+  )
+}
+
+function PortfolioSections({ descriptions, onOpen }: { descriptions: Record<string, string>; onOpen: (item: Item) => void }) {
+  return (
+    <div className="mx-auto mt-12 max-w-[1150px] min-[1100px]:mt-0">
+      {trackOrder.map((category, sectionIndex) => {
+        const { title, kicker, intro } = sectionCopy[category]
+        const sectionId = title.toLowerCase()
+        return (
+          <section key={category} id={sectionId} aria-labelledby={`${sectionId}-title`} tabIndex={-1} className="scroll-mt-8 border-t border-[var(--border)] py-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)] sm:py-16">
+            <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold tracking-[.16em] text-[var(--gold)] uppercase">0{sectionIndex + 1} / {kicker}</p>
+                <h2 id={`${sectionId}-title`} className="mt-2 font-display text-[clamp(2.75rem,6vw,4.75rem)] leading-none tracking-tight">{title}</h2>
+              </div>
+              <p className="max-w-[36ch] text-[15px] leading-relaxed text-[var(--muted)]">{intro}</p>
+            </div>
+            <div className={`grid gap-4 sm:gap-5 ${category === 'Project' ? 'sm:grid-cols-2' : category === 'Skill' ? 'sm:grid-cols-3' : ''}`}>
+              {items.filter((item) => item.category === category).map((item, index) => (
+                <article key={item.id} className={`group flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_26px_var(--shadow)] ${category === 'Certificate' ? 'sm:grid sm:grid-cols-2' : ''}`}>
+                  {'art' in item && <div className="p-2.5 pb-0 sm:p-3 sm:pb-0"><ProjectArt variant={item.art} wide /></div>}
+                  {category === 'Certificate' && (
+                    <div className="m-2.5 grid min-h-44 place-items-center rounded-[16px] border border-[var(--border)] bg-[var(--tint)] p-3 sm:m-3 sm:mr-0 sm:min-h-56">
+                      <div className="grid size-full place-content-center gap-1 rounded-[10px] border border-double border-[var(--gold-mark)] px-3 py-6 text-center">
+                        <span className="text-sm font-semibold tracking-[.14em] text-[var(--gold)] uppercase">Certificate placeholder</span>
+                        <span className="font-display text-2xl text-[var(--ink)] sm:text-3xl">Design Hackathon</span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex flex-1 flex-col items-start px-5 py-5 sm:px-6 sm:py-6">
+                    <p className="text-sm font-semibold tracking-[.13em] text-[var(--gold)] uppercase">{item.category} / {String(index + 1).padStart(2, '0')}</p>
+                    <h3 className="mt-2 font-display text-[clamp(1.55rem,3vw,2.15rem)] leading-tight">{item.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{item.detail}</p>
+                    {descriptions[item.id] && <p className="mt-3 line-clamp-3 text-sm leading-relaxed whitespace-pre-line text-[var(--muted)] [overflow-wrap:anywhere]">{descriptions[item.id]}</p>}
+                    <button type="button" aria-label={`View details for ${item.title}`} aria-haspopup="dialog" onClick={() => onOpen(item)} className="mt-4 min-h-11 cursor-pointer rounded-full border border-[var(--border)] px-4 text-sm font-semibold text-[var(--gold)] transition-colors hover:bg-[var(--tint)]">View details</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }
@@ -308,12 +359,22 @@ export default function App() {
     }
   }
 
+  function navigate(next: Filter) {
+    setFilter(next)
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    const destination = document.getElementById(next === 'Overview' ? 'hero-title' : next.toLowerCase())
+    destination?.focus({ preventScroll: true })
+    if (next === 'Overview') window.scrollTo({ top: 0, behavior })
+    else destination?.scrollIntoView({ behavior, block: 'start' })
+  }
+
   return (
     <div data-theme={dark ? 'dark' : 'light'} className="min-h-screen bg-[var(--page)] text-[var(--ink)] transition-colors">
       <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12 xl:px-16">
-        <PortfolioNav filter={filter} dark={dark} onFilter={setFilter} onToggleTheme={() => setDark((current) => !current)} />
+        <PortfolioNav filter={filter} dark={dark} onFilter={navigate} onToggleTheme={() => setDark((current) => !current)} />
 
-        <main
+        <main>
+        <div
           onAnimationStart={(event) => { if (event.animationName === 'orbit-turn' && cardHovered.current && cards.current?.querySelector('[data-orbit-card] > button:hover')) updateOrbitSpeed(true) }}
           className="relative isolate mt-4 [--card-width:222px] [--orbit-y:490px] min-[1350px]:[--card-width:240px]"
         >
@@ -321,23 +382,24 @@ export default function App() {
           <OrbitLines categories={visibleTracks} />
           <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[850px] min-[1100px]:pt-[40px]">
             <p className="text-sm font-semibold tracking-[.19em] text-[var(--gold)] uppercase">The graphic design portfolio</p>
-            <h1 id="hero-title" className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
+            <h1 id="hero-title" tabIndex={-1} className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>
             <HeroVisual />
-            <p className="text-sm text-[var(--muted)] min-[1100px]:absolute min-[1100px]:bottom-5">Tap any card to find out more</p>
+            <p className="text-sm text-[var(--muted)] min-[1100px]:absolute min-[1100px]:bottom-5"><span className="min-[1100px]:hidden">Scroll down to explore the portfolio</span><span className="hidden min-[1100px]:inline">Tap any orbit card or scroll down to explore</span></p>
           </section>
 
-          <div ref={cards} data-paused={!!selected} className="relative mt-7 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
+          <div ref={cards} data-paused={!!selected} className="hidden min-[1100px]:block min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
             {visibleTracks.map((category) => (
-              <section key={category} aria-label={tracks[category].label} className="contents">
-                <h2 className="col-span-full mt-2 text-sm font-semibold tracking-[.14em] text-[var(--gold)] uppercase min-[1100px]:hidden">{tracks[category].label}</h2>
+              <section key={category} aria-label={`${tracks[category].label} orbit`} className="contents">
                 {items.filter((item) => item.category === category).map((item, index, group) => {
                   const angle = filter === 'Overview' ? tracks[category].angles[index] : 200 + index * 360 / group.length
-                  return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} active={selected?.id === item.id} onClick={() => setSelected(item)} onHoverChange={updateOrbitSpeed} />
+                  return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} active={selected?.id === item.id} onClick={() => setSelected(item)} onHoverChange={updateOrbitSpeed} />
                 })}
               </section>
             ))}
           </div>
+        </div>
+        <PortfolioSections descriptions={descriptions} onOpen={setSelected} />
         </main>
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-[var(--border)] py-5 text-sm text-[var(--muted)] min-[1100px]:mt-0">
@@ -350,7 +412,7 @@ export default function App() {
               </li>
             ))}
           </ul>
-          <span>Portfolio preview</span>
+          <button type="button" onClick={() => navigate('Overview')} className="min-h-11 cursor-pointer rounded-full border border-[var(--border)] px-4 font-medium text-[var(--gold)] hover:bg-[var(--tint)]">Back to top</button>
         </footer>
       </div>
       {selected && <DetailSheet key={selected.id} item={selected} copy={descriptions[selected.id] ?? ''} onClose={() => setSelected(null)} onSave={(text) => setDescriptions((current) => ({ ...current, [selected.id]: text }))} />}
