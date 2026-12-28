@@ -14,8 +14,9 @@ const filters = ['Overview', 'Projects', 'Skills', 'Certificates'] as const
 type Filter = typeof filters[number]
 const categories = { Projects: 'Project', Skills: 'Skill', Certificates: 'Certificate' } as const
 const overviewAngles = [210, 150, 90, 270, 330, 30]
+const designerName = 'Saurab Bhagat'
 // Set this to the portrait asset URL when it is ready.
-const portrait = { src: '', alt: 'Portrait of the designer' }
+const portrait = { src: '', alt: `Portrait of ${designerName}` }
 
 // The ribbon is built from a twisted surface and lit in 3D, then rendered as SVG.
 type Vector = [number, number, number]
@@ -187,7 +188,6 @@ function DetailSheet({ item, copy, onSave, onClose }: { item: Item; copy: string
 
 export default function App() {
   const [dark, setDark] = useState(false)
-  const [motionPaused, setMotionPaused] = useState(false)
   const [filter, setFilter] = useState<Filter>('Overview')
   const [selected, setSelected] = useState<Item | null>(null)
   const [descriptions, setDescriptions] = useState<Record<string, string>>({})
@@ -207,7 +207,7 @@ export default function App() {
       <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12 xl:px-16">
         <header className={`relative z-10 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-[28px] p-2 sm:px-3 md:grid-cols-[1fr_auto_1fr] ${glass}`}>
           <button type="button" onClick={() => setFilter('Overview')} className="flex min-h-11 w-fit cursor-pointer items-center rounded-full px-2.5 text-left">
-            <span className="text-sm font-bold tracking-[.12em] uppercase">Your Name<span className="text-[var(--gold)]">.</span></span>
+            <span className="text-sm font-bold tracking-[.12em] uppercase">{designerName}<span className="text-[var(--gold)]">.</span></span>
           </button>
           <nav aria-label="Portfolio sections" className="col-span-2 row-start-2 flex flex-wrap justify-center gap-x-1 md:col-span-1 md:col-start-2 md:row-start-1">
             {filters.map((value) => <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`min-h-11 cursor-pointer rounded-full px-2.5 text-sm font-medium transition sm:px-4 ${filter === value ? 'bg-[var(--tint)] text-[var(--gold)]' : 'text-[var(--muted)] hover:bg-[var(--tint)]'}`}>{value}</button>)}
@@ -226,15 +226,12 @@ export default function App() {
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>
             <HeroVisual />
             <div className="flex flex-col items-center gap-2 min-[1100px]:absolute min-[1100px]:bottom-5">
-              <div className="flex flex-wrap justify-center gap-2">
-                <button type="button" onClick={explore} className="min-h-11 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--surface)] shadow-[0_5px_12px_var(--shadow)] transition-opacity hover:opacity-85">Explore projects</button>
-                <button type="button" onClick={() => setMotionPaused(!motionPaused)} className="hidden min-h-11 min-w-[127px] cursor-pointer rounded-full border border-[var(--border)] bg-[var(--glass)] px-4 text-sm font-medium hover:bg-[var(--tint)] min-[1100px]:motion-safe:block">{motionPaused ? 'Resume orbit' : 'Pause orbit'}</button>
-              </div>
+              <button type="button" onClick={explore} className="min-h-11 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--surface)] shadow-[0_5px_12px_var(--shadow)] transition-opacity hover:opacity-85">Explore projects</button>
               <span className="text-sm text-[var(--muted)]">Tap any card to find out more</span>
             </div>
           </section>
 
-          <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} data-paused={motionPaused || !!selected} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
+          <div ref={cards} tabIndex={-1} aria-label={filter === 'Overview' ? 'Portfolio cards' : filter} data-paused={!!selected} className="relative mt-7 grid scroll-mt-4 grid-cols-1 items-start gap-3 sm:grid-cols-2 min-[1100px]:static min-[1100px]:mt-0 min-[1100px]:[&:has(:focus-visible)_[data-orbit-card]]:[animation-play-state:paused] min-[1100px]:[&[data-paused=true]_[data-orbit-card]]:[animation-play-state:paused]">
             {visible.map((item, index) => {
               const angle = filter === 'Overview' ? overviewAngles[index] : 200 + index * 360 / visible.length
               return <OrbitCard key={`${filter}-${item.id}`} item={item} angle={angle} index={index} active={selected?.id === item.id} onClick={() => setSelected(item)} />
@@ -243,7 +240,7 @@ export default function App() {
         </main>
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-[var(--border)] py-5 text-sm text-[var(--muted)] min-[1100px]:mt-0">
-          <span>© {new Date().getFullYear()} Your Name <span aria-hidden="true" className="mx-1 text-[var(--gold)]">/</span> Graphic Design</span>
+          <span>© {new Date().getFullYear()} {designerName} <span aria-hidden="true" className="mx-1 text-[var(--gold)]">/</span> Graphic Design</span>
           <span>Portfolio preview</span>
         </footer>
       </div>
