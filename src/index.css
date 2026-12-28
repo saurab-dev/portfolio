@@ -1,9 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+    --page: #faf8f2;
+    --surface: #fffdf7;
+    --ink: #252017;
+    --muted: #655a4a;
+    --gold: #80550e;
+    --gold-mark: #be8b36;
+    --line: #c7af80;
+    --border: #e5dac2;
+    --tint: #f3e8d2;
+    --glass: #fffdf8a8;
+    --shine: #ffffff;
+    --shadow: #69481912;
+    --glow: #f1e0bb80;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --page: #191611;
+    --surface: #252016;
+    --ink: #fbf3df;
+    --muted: #d4c5aa;
+    --gold: #efc676;
+    --gold-mark: #dca94f;
+    --line: #826637;
+    --border: #5b4b30;
+    --tint: #3b2e19;
+    --glass: #2b2419bd;
+    --shine: #ffe4a41a;
+    --shadow: #00000038;
+    --glow: #82571940;
   }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
