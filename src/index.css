@@ -40,7 +40,7 @@
 }
 
 @utility phone-orbit-card {
-  offset-path: inset(var(--phone-y) var(--phone-x) round 999px);
+  offset-path: circle(var(--phone-radius) at 50% 50%);
   offset-distance: var(--phone-phase);
   offset-rotate: 0deg;
   offset-anchor: center;

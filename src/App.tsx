@@ -15,9 +15,9 @@ const filters = ['Overview', 'Projects', 'Skills', 'Certificates'] as const
 type Filter = typeof filters[number]
 const trackOrder = ['Project', 'Skill', 'Certificate'] as const
 const tracks = {
-  Project: { label: 'Projects', radiusX: 1, radiusY: 203, width: 'var(--card-width)', dash: '7 7', angles: [210, 24], phoneInset: [34, 6], phoneBorder: 'border-dashed' },
-  Skill: { label: 'Skills', radiusX: .84, radiusY: 160, width: '192px', dash: '2 5', angles: [272, 322, 86], phoneInset: [49, 16], phoneBorder: 'border-dotted' },
-  Certificate: { label: 'Certificates', radiusX: .67, radiusY: 111, width: '216px', dash: undefined, angles: [148], phoneInset: [66, 27], phoneBorder: 'border-solid' },
+  Project: { label: 'Projects', radiusX: 1, radiusY: 203, width: 'var(--card-width)', dash: '7 7', angles: [210, 24], phoneInset: 0, phoneBorder: 'border-dashed' },
+  Skill: { label: 'Skills', radiusX: .84, radiusY: 160, width: '192px', dash: '2 5', angles: [272, 322, 86], phoneInset: 22, phoneBorder: 'border-dotted' },
+  Certificate: { label: 'Certificates', radiusX: .67, radiusY: 111, width: '216px', dash: undefined, angles: [148], phoneInset: 42, phoneBorder: 'border-solid' },
 } as const
 const phonePhases: Record<Item['id'], number> = { forma: 82, branding: 98, type: 14, sola: 31, digital: 47, hackathon: 64 }
 const sectionCopy = {
@@ -32,8 +32,7 @@ function trackStyle(category: Category): CSSProperties {
 }
 
 function phoneTrackStyle(category: Category): CSSProperties {
-  const [vertical, horizontal] = tracks[category].phoneInset
-  return { '--phone-y': `${vertical}px`, '--phone-x': `calc(var(--card-width) / 2 + ${horizontal}px)` } as CSSProperties
+  return { '--phone-radius': `calc(var(--phone-diameter) / 2 - ${tracks[category].phoneInset}px)` } as CSSProperties
 }
 const designerName = 'Saurab Bhagat'
 // Set this to the portrait asset URL when it is ready.
@@ -156,7 +155,7 @@ function PhoneOrbitCards({ selected, onOpen }: { selected: Item | null; onOpen: 
   return (
     <div role="group" aria-label="Projects, skills, and certificates in orbit" data-paused={!!selected} className="min-[1100px]:hidden [&:has(:focus-visible)_[data-phone-card]]:[animation-play-state:paused] [&[data-paused=true]_[data-phone-card]]:[animation-play-state:paused]">
       {trackOrder.map((category) => (
-        <div key={category} aria-hidden="true" style={phoneTrackStyle(category)} className={`pointer-events-none absolute inset-x-[var(--phone-x)] inset-y-[var(--phone-y)] rounded-full border border-[var(--line)] ${tracks[category].phoneBorder}`} />
+        <div key={category} aria-hidden="true" style={phoneTrackStyle(category)} className={`pointer-events-none absolute top-1/2 left-1/2 size-[calc(var(--phone-radius)*2)] -translate-1/2 rounded-full border border-[var(--line)] ${tracks[category].phoneBorder}`} />
       ))}
       {items.map((item) => (
         <div key={item.id} data-phone-card data-active={selected?.id === item.id} style={{ ...phoneTrackStyle(item.category), '--phone-phase': `${phonePhases[item.id]}%` } as CSSProperties} className="phone-orbit-card absolute top-0 left-0 z-[12] w-[var(--card-width)] has-[:focus-visible]:z-20 data-[active=true]:z-20 motion-safe:max-[1099px]:animate-[phone-orbit-turn_30s_linear_infinite]">
@@ -407,7 +406,7 @@ export default function App() {
             <p className="text-sm font-semibold tracking-[.19em] text-[var(--gold)] uppercase">The graphic design portfolio</p>
             <h1 id="hero-title" tabIndex={-1} className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>
-            <div className="relative mt-2 h-[460px] w-full max-w-[440px] max-[1099px]:[--card-width:clamp(102px,27vw,122px)] min-[1100px]:contents">
+            <div className="relative mt-2 h-[calc(var(--phone-diameter)+4.5rem)] w-[calc(100%+2.5rem)] max-w-[560px] [--phone-diameter:clamp(294px,92vw,420px)] max-[1099px]:overflow-x-clip max-[1099px]:[--card-width:clamp(102px,27vw,122px)] sm:w-full min-[1100px]:contents">
               <HeroVisual />
               <PhoneOrbitCards selected={selected} onOpen={setSelected} />
             </div>
