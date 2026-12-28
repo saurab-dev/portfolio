@@ -130,7 +130,7 @@ const glass = 'border border-[var(--border)] bg-[var(--glass)] shadow-[0_8px_26p
 
 function OrbitCard({ item, angle, index, active, onClick }: { item: Item; angle: number; index: number; active: boolean; onClick: () => void }) {
   return (
-    <div data-orbit-card data-active={active} style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_34s_linear_infinite]">
+    <div data-orbit-card data-active={active} style={{ '--phase': `${angle}deg`, '--entry-delay': `${index * 55}ms` } as CSSProperties} className="orbit-card relative motion-safe:max-[1099px]:animate-[card-enter_.42s_ease-out_var(--entry-delay)_both] min-[1100px]:absolute min-[1100px]:w-[var(--card-width)] min-[1100px]:-translate-1/2 min-[1100px]:has-[:focus-visible]:z-20 min-[1100px]:data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_28s_linear_infinite]">
       <button type="button" onClick={onClick} aria-haspopup="dialog" aria-expanded={active} className={`relative block w-full cursor-pointer rounded-[20px] text-left transition-[border-color,scale] hover:border-[var(--gold-mark)] motion-safe:active:scale-[.97] ${glass} ${active ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''} ${'art' in item ? 'p-2.5' : 'px-5 py-4'}`}>
         {'art' in item && <ProjectArt variant={item.art} />}
         <span className={`block ${'art' in item ? 'px-1.5 pt-2.5 pb-1' : ''}`}>
