@@ -403,7 +403,7 @@ export default function App() {
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_49%,var(--glow),transparent_65%)]" />
           <OrbitLines categories={visibleTracks} />
-          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] flex-col items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[850px] min-[1100px]:pt-[40px]">
+          <section aria-labelledby="hero-title" className="relative mx-auto flex max-w-[570px] items-center px-1 pt-8 text-center sm:pt-11 min-[1100px]:min-h-[850px] min-[1100px]:pt-[40px] flex-col">
             <p className="text-sm font-semibold tracking-[.19em] text-[var(--gold)] uppercase">The graphic design portfolio</p>
             <h1 id="hero-title" tabIndex={-1} className="mt-3 font-display text-[clamp(3.15rem,7vw,6.1rem)] leading-[.92] tracking-[-.055em]">Design in <em className="font-normal text-[var(--gold)]">Orbit.</em></h1>
             <p className="mt-4 max-w-[330px] text-[15px] leading-relaxed text-[var(--muted)]">A small universe of visual identities, thoughtful typography, and digital design.</p>

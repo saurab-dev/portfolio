@@ -1,1 +1,11 @@
-{}
+{
+  "title": "saurab portfolio demo",
+  "description": "Showcases a graphic designer’s portfolio with projects, skills, and hackathon certificates, plus interactive details and light or dark themes.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
