@@ -159,7 +159,7 @@ function PhoneOrbitCards({ selected, onOpen }: { selected: Item | null; onOpen: 
       ))}
       {items.map((item) => (
         <div key={item.id} data-phone-card data-active={selected?.id === item.id} style={{ ...phoneTrackStyle(item.category), '--phone-phase': `${phonePhases[item.id]}%` } as CSSProperties} className="phone-orbit-card absolute top-0 left-0 z-[12] w-[var(--card-width)] has-[:focus-visible]:z-20 data-[active=true]:z-20 motion-safe:max-[1099px]:animate-[phone-orbit-turn_30s_linear_infinite]">
-          <button type="button" aria-haspopup="dialog" aria-expanded={selected?.id === item.id} onClick={() => onOpen(item)} className={`flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[16px] px-2 py-2.5 text-center text-sm leading-tight font-semibold ${glass} ${selected?.id === item.id ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''}`}>
+          <button data-portfolio-surface type="button" aria-haspopup="dialog" aria-expanded={selected?.id === item.id} onClick={() => onOpen(item)} className={`flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[16px] px-2 py-2.5 text-center text-sm leading-tight font-semibold ${glass} ${selected?.id === item.id ? 'ring-2 ring-[var(--gold-mark)] motion-safe:animate-[orbit-pop_.29s_ease-out]' : ''}`}>
             {item.title}
           </button>
         </div>
@@ -232,7 +232,7 @@ function PortfolioNav({ filter, dark, onFilter, onToggleTheme }: { filter: Filte
   }
 
   return (
-    <header ref={header} onPointerLeave={() => setHovered(null)} className={`relative z-10 isolate grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-[28px] p-2 sm:px-3 md:grid-cols-[1fr_auto_1fr] ${glass}`}>
+    <header ref={header} data-portfolio-surface onPointerLeave={() => setHovered(null)} className={`relative z-10 isolate grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-[28px] p-2 sm:px-3 md:grid-cols-[1fr_auto_1fr] ${glass}`}>
       <div ref={slider} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 opacity-0 motion-safe:transition-[transform,width,height] motion-safe:duration-[390ms] motion-safe:ease-[cubic-bezier(.2,.78,.25,1)]">
         <div ref={lens} className="size-full rounded-full border border-[var(--border)] bg-linear-to-b from-[var(--shine)] to-[var(--tint)] shadow-[inset_0_1px_1px_var(--shine),0_4px_12px_var(--shadow)]" />
       </div>
@@ -257,6 +257,7 @@ function OrbitCard({ item, angle, active, onClick, onHoverChange }: { item: Item
   return (
     <div data-orbit-card data-active={active} style={{ ...trackStyle(item.category), '--phase': `${angle}deg` } as CSSProperties} className="orbit-card absolute w-[var(--track-card-width)] -translate-1/2 has-[:focus-visible]:z-20 data-[active=true]:z-20 min-[1100px]:motion-safe:animate-[orbit-turn_22s_linear_infinite]">
       <button
+        data-portfolio-surface
         type="button"
         onClick={onClick}
         onPointerEnter={(event) => { if (event.pointerType === 'mouse') onHoverChange(true) }}
@@ -293,7 +294,7 @@ function PortfolioSections({ descriptions, onOpen }: { descriptions: Record<stri
             </div>
             <div className={`grid gap-4 sm:gap-5 ${category === 'Project' ? 'sm:grid-cols-2' : category === 'Skill' ? 'sm:grid-cols-3' : ''}`}>
               {items.filter((item) => item.category === category).map((item, index) => (
-                <article key={item.id} className={`group flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_26px_var(--shadow)] ${category === 'Certificate' ? 'sm:grid sm:grid-cols-2' : ''}`}>
+                <article key={item.id} data-portfolio-surface className={`group flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_26px_var(--shadow)] ${category === 'Certificate' ? 'sm:grid sm:grid-cols-2' : ''}`}>
                   {'art' in item && <div className="p-2.5 pb-0 sm:p-3 sm:pb-0"><ProjectArt variant={item.art} wide /></div>}
                   {category === 'Certificate' && (
                     <div className="m-2.5 grid min-h-44 place-items-center rounded-[16px] border border-[var(--border)] bg-[var(--tint)] p-3 sm:m-3 sm:mr-0 sm:min-h-56">
@@ -331,7 +332,7 @@ function DetailSheet({ item, copy, onSave, onClose }: { item: Item; copy: string
   }, [])
 
   return (
-    <dialog ref={dialog} aria-labelledby="sheet-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[90dvh] w-full max-w-[660px] origin-bottom overflow-y-auto rounded-t-[28px] border border-[var(--border)] border-t-[var(--gold-mark)] bg-[var(--surface)] p-0 text-[var(--ink)] shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[3px] motion-safe:animate-[sheet-up_.36s_ease-out] motion-safe:backdrop:animate-[sheet-backdrop_.32s_ease-out_both]">
+    <dialog ref={dialog} data-portfolio-surface aria-labelledby="sheet-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[90dvh] w-full max-w-[660px] origin-bottom overflow-y-auto rounded-t-[28px] border border-[var(--border)] border-t-[var(--gold-mark)] bg-[var(--surface)] p-0 text-[var(--ink)] shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[3px] motion-safe:animate-[sheet-up_.36s_ease-out] motion-safe:backdrop:animate-[sheet-backdrop_.32s_ease-out_both]">
       <div className="p-5 sm:p-8">
         <div className="mx-auto mb-5 h-1 w-9 rounded-full bg-[var(--gold-mark)]" />
         <div className="flex items-start justify-between gap-3">
